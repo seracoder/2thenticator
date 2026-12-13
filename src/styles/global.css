@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- design tokens (Proton-inspired violet) ---- */
+:root {
+  --app: #f4f3f9;
+  --surface: #ffffff;
+  --surface-2: #eeecf6;
+  --line: #e4e1ef;
+  --line-strong: #8f89a8; /* input borders: >= 3:1 against the surface */
+  --ink: #191530;
+  --ink-2: #5d5775;
+  --ink-3: #675f80; /* >= 4.5:1 on every surface */
+  --accent: #6d4aff;
+  --accent-strong: #5b34e8;
+  --accent-soft: #ece7ff;
+  --accent-text: #5530d9; /* accent used as TEXT: >= 4.5:1 on surface and accent-soft */
+  --on-accent: #ffffff;
+  --danger: #c4282d;
+  --shadow-card: 0 1px 2px rgb(25 21 48 / 0.06), 0 4px 16px rgb(25 21 48 / 0.06);
+  --shadow-pop: 0 8px 32px rgb(25 21 48 / 0.18);
+}
+
+.dark {
+  --app: #131019;
+  --surface: #1d1926;
+  --surface-2: #282234;
+  --line: #302a40;
+  --line-strong: #736d8c;
+  --ink: #f1eff8;
+  --ink-2: #a9a3bc;
+  --ink-3: #a39db8;
+  --accent: #8a6fff;
+  --accent-strong: #a08cff;
+  --accent-soft: #2c2444;
+  --accent-text: #b19fff;
+  --on-accent: #120d22; /* dark text on the lighter dark-mode accent: 5.2:1 (white was 3.6:1) */
+  --danger: #ff6f75;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 8px 32px rgb(0 0 0 / 0.55);
+}
+
+@theme inline {
+  --color-app: var(--app);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--app);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+
+/* Must live in the base layer: an unlayered rule beats every Tailwind utility, which made all
+   buttons ignore text-size / text-color classes (16px, page-ink text, even on primary buttons). */
+@layer base {
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.anim-pop {
+  animation: pop-in 180ms ease both;
+}
+.anim-toast {
+  animation: toast-in 160ms ease both;
+}
+.anim-shake {
+  animation: shake 360ms ease;
+}
+.anim-fade {
+  animation: fade-in 160ms ease both;
+}
+
+/* Respect the OS "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy - 2thenticator</title>
+  <meta name="description" content="Privacy policy for the 2thenticator browser extension: what data it handles, where it is stored, and the optional features that send data elsewhere.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="in">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="30" height="30">2thenticator</a>
+  <nav aria-label="Main"><a href="../">Home</a><a href="./" aria-current="page">Privacy policy</a><a href="https://github.com/seracoder/2thenticator">GitHub</a></nav>
+</div></header>
+
+<main id="main">
+  <h1>Privacy policy</h1>
+  <p class="muted">2thenticator browser extension · Last updated: December 11, 2026</p>
+
+  <div class="card accent">
+    <b>The short version.</b> 2thenticator has no accounts, no analytics, no advertising and no servers operated by the developer.
+    Your authenticator secrets are encrypted on your device with your master password, and the developer never receives them.
+    Data leaves your device only if <i>you</i> turn on one of three optional features (browser sync, online icon lookups, or a custom icon address), described below.
+  </div>
+
+  <ol class="toc" aria-label="Contents">
+    <li><a href="#who">Who is responsible</a></li>
+    <li><a href="#data">What the extension handles</a></li>
+    <li><a href="#network">When data leaves your device</a></li>
+    <li><a href="#permissions">Why each permission is needed</a></li>
+    <li><a href="#not">What we never do</a></li>
+    <li><a href="#control">Your choices and deleting your data</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#children">Children</a></li>
+    <li><a href="#changes">Changes to this policy</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ol>
+
+  <h2 id="who">1. Who is responsible</h2>
+  <p>2thenticator is free, open-source software published by Hamim (“the developer”). Because the extension works entirely on your device, the developer does not collect, receive or store any of your data. The source code is public at <a href="https://github.com/seracoder/2thenticator">github.com/seracoder/2thenticator</a>, so every statement below can be checked against the code.</p>
+
+  <h2 id="data">2. What the extension handles</h2>
+  <p>All of the following is created by you and stays inside your browser profile, in the extension’s own storage:</p>
+  <table>
+    <thead><tr><th scope="col">Data</th><th scope="col">Where it lives</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Your accounts: service name, account label, the 2FA secret key, optional website, group, note and icon</td><td>Extension local storage, <b>encrypted</b></td><td>AES-256-GCM, with a key derived from your master password using Argon2id. The developer cannot decrypt it.</td></tr>
+      <tr><td>Master password</td><td>Nowhere</td><td>Never stored and never transmitted. It is only used, in memory, to derive the encryption key.</td></tr>
+      <tr><td>Decryption key while the vault is unlocked</td><td>Browser session storage (memory)</td><td>Cleared when you lock the vault, when auto-lock fires, or when the browser closes. If you switch on the optional “Remember on this computer” setting, the key is instead kept in local storage so the vault opens after a restart; this is off by default and clearly labelled as less secure.</td></tr>
+      <tr><td>Settings (theme, auto-lock time, backup reminders, and similar)</td><td>Extension local storage</td><td>Contains no secrets.</td></tr>
+      <tr><td>Copied codes</td><td>System clipboard</td><td>When you copy a code it is placed on your clipboard. If auto-clear is enabled, a one-way hash of the code (not the code itself) is held in memory. With the optional clipboard-read permission the extension clears the clipboard only if it still holds that code; without that permission it simply clears the clipboard after the delay.</td></tr>
+      <tr><td>The website you are on</td><td>Not stored</td><td>When you open the popup or press Fill, the extension reads the address of the active tab on your device to show matching codes, to warn you before filling a look-alike website, and to find the code field on the page. This is never stored or sent anywhere.</td></tr>
+      <tr><td>Screen capture for QR codes</td><td>Not stored</td><td>If you choose “scan a QR code”, the visible part of the active tab is captured and decoded locally in the extension to read the QR code, then discarded.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="network">3. When data leaves your device</h2>
+  <p><b>By default the extension makes no network requests.</b> Three optional features can change that:</p>
+
+  <h3>Browser sync (off by default)</h3>
+  <p>If you turn on <i>Sync</i>, an end-to-end-encrypted copy of your vault is saved through your browser’s own extension-sync service (for example Google Chrome Sync, Microsoft Edge Sync or Brave Sync, depending on your browser) so that your other signed-in devices can receive it. The developer does not operate this service and never sees the data. The sync provider can see ciphertext and a few technical fields (a random vault identifier, the key-derivation settings and salt, a revision number, timestamps, and a random device identifier). Names you give your devices are encrypted. Your browser vendor’s own privacy policy governs how it handles sync data. You can turn sync off at any time and delete the synced copy from the Sync page.</p>
+
+  <h3>Online icon lookups (off by default)</h3>
+  <p>The extension ships with a built-in set of brand icons that work offline. If you enable “Fetch icons for unknown services” in Appearance, then for a service without a built-in icon the extension may request an icon from these third-party services, sending only the service name or its website domain as part of the request address (and, as with any web request, your IP address):</p>
+  <ul>
+    <li>Simple Icons CDN - <code>cdn.simpleicons.org</code></li>
+    <li>DuckDuckGo icon service - <code>icons.duckduckgo.com</code></li>
+    <li>Google favicon service - <code>www.google.com/s2/favicons</code></li>
+  </ul>
+  <p>This reveals to those services which accounts you have, so it is off by default. Their own privacy policies apply to those requests.</p>
+
+  <h3>Custom icon address (only if you enter one)</h3>
+  <p>If you set an entry’s icon from a web address, the extension loads that image from that address. Uploading an image file instead keeps everything on your device.</p>
+
+  <h2 id="permissions">4. Why each permission is needed</h2>
+  <table>
+    <thead><tr><th scope="col">Permission</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>storage</code></td><td>Saves your encrypted vault and settings, and (only if you enable sync) the encrypted sync copy.</td></tr>
+      <tr><td><code>alarms</code></td><td>Runs the auto-lock timer, the delayed clipboard clearing, and the periodic sync check.</td></tr>
+      <tr><td><code>activeTab</code> and <code>scripting</code></td><td>When you click Fill, inserts a code into the field on the current tab, and lets the popup read the current tab’s address to show matching accounts. It works only on the tab you are using, only after you open the extension. The extension has no access to other tabs or to any site in the background.</td></tr>
+      <tr><td><code>clipboardWrite</code></td><td>Copies a code to your clipboard when you click it.</td></tr>
+      <tr><td><code>offscreen</code></td><td>Creates a hidden helper page that clears the clipboard after a delay, because extension background workers cannot access the clipboard.</td></tr>
+      <tr><td><code>clipboardRead</code> (optional)</td><td>Requested only if you enable automatic clipboard clearing. It lets the extension clear the clipboard only when it still contains the code you copied, so it never wipes something else.</td></tr>
+    </tbody>
+  </table>
+  <p>The extension requests no host permissions and runs no code on web pages unless you press Fill. It contains no remotely hosted code. Its extension-page content-security policy allows WebAssembly (<code>wasm-unsafe-eval</code>) solely to run the bundled Argon2id key-derivation routine.</p>
+
+  <h2 id="not">5. What we never do</h2>
+  <ul>
+    <li>We do not sell, rent or share user data, because we do not receive any.</li>
+    <li>We do not use analytics, telemetry, crash reporting, advertising identifiers or cookies.</li>
+    <li>We do not use or transfer data for personalised advertising, credit or lending decisions, or any purpose unrelated to the extension’s single purpose: generating and managing your two-factor authentication codes.</li>
+    <li>The extension’s use of information received from browser APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.</li>
+  </ul>
+
+  <h2 id="control">6. Your choices and deleting your data</h2>
+  <ul>
+    <li><b>Export:</b> create an encrypted backup, or a plain export, from Import / Export. Backups are files you control.</li>
+    <li><b>Delete everything on this device:</b> use “Forgot password? → Delete everything” on the lock screen, or remove the extension. Removing the extension deletes its local storage.</li>
+    <li><b>Delete the synced copy:</b> Sync → Turn off → “Turn off and delete copy”. You can also clear synced data from your browser’s sync settings.</li>
+    <li><b>Network features:</b> keep icon lookups and sync switched off to keep the extension fully offline.</li>
+  </ul>
+  <p>Because the developer holds no data about you, there is nothing for the developer to access, correct or erase on your behalf; the controls above give you full control.</p>
+
+  <h2 id="security">7. Security</h2>
+  <p>Secrets are encrypted at rest with AES-256-GCM using a key derived with Argon2id (64&nbsp;MiB). There is deliberately no password recovery: if you forget your master password, the vault cannot be decrypted, so keep an encrypted backup. If you use sync, remember that the encrypted copy is held by your browser vendor, so choose a strong master password. The threat model and known limits are documented in <a href="https://github.com/seracoder/2thenticator/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+
+  <h2 id="children">8. Children</h2>
+  <p>The extension is a general-purpose utility and is not directed at children under 13. It collects no personal information from anyone.</p>
+
+  <h2 id="changes">9. Changes to this policy</h2>
+  <p>If the extension’s data handling changes, this page will be updated and the date above revised before the change ships. The full history is in the <a href="https://github.com/seracoder/2thenticator/commits/main/site/privacy/index.html">public change log of this page</a>.</p>
+
+  <h2 id="contact">10. Contact</h2>
+  <p>Questions about this policy or the extension: <a href="mailto:41739275+seracoder@users.noreply.github.com">41739275+seracoder@users.noreply.github.com</a>, or open an issue at <a href="https://github.com/seracoder/2thenticator/issues">github.com/seracoder/2thenticator/issues</a>. Please never send your secret keys or master password to anyone.</p>
+</main>
+
+<footer><div class="in">
+  © 2026 Hamim and contributors · Licensed under the <a href="https://github.com/seracoder/2thenticator/blob/main/LICENSE">Apache License 2.0</a>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "2thenticator-store-assets",
+  "private": true,
+  "type": "module",
+  "description": "Generates the Chrome Web Store listing images from the real built extension.",
+  "scripts": {
+    "assets": "node make-assets.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.0",
+    "puppeteer-core": "^26.0.0",
+    "pngjs": "^7.0.0"
+  }
+}

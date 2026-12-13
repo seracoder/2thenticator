@@ -1,0 +1,13 @@
+{
+  "name": "2thenticator-sync-harness",
+  "private": true,
+  "type": "module",
+  "description": "Optional end-to-end test: two simulated browsers (popup + manager + background each) syncing through a fake browser-sync, driven through the real UI in headless Chromium.",
+  "scripts": {
+    "sync": "node e2e-sync.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.0",
+    "puppeteer-core": "^26.0.0"
+  }
+}

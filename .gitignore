@@ -1,0 +1,12 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+.tmp-backup.json
+debug-*.png
+debug-*.log
+release/
+test/harness/node_modules/
+test/harness/out/
+.cache/

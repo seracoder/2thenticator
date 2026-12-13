@@ -1,0 +1,76 @@
+{
+  "name": "2thenticator",
+  "displayName": "2thenticator",
+  "version": "1.0.0",
+  "description": "Open-source, local-first 2FA authenticator for Chromium browsers: encrypted offline vault, TOTP/HOTP/Steam codes, QR capture, autofill and optional private sync.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Hamim <41739275+seracoder@users.noreply.github.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seracoder/2thenticator.git"
+  },
+  "homepage": "https://github.com/seracoder/2thenticator#readme",
+  "bugs": {
+    "url": "https://github.com/seracoder/2thenticator/issues"
+  },
+  "keywords": [
+    "2fa",
+    "totp",
+    "hotp",
+    "authenticator",
+    "chrome-extension",
+    "manifest-v3",
+    "privacy",
+    "open-source"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "icons:brands": "node scripts/generate-brand-icons.mjs",
+    "icons:app": "node scripts/generate-app-icons.mjs",
+    "dev": "vite build --watch",
+    "dev:server": "vite",
+    "build": "npm run build:bundle && node scripts/finalize-manifest.mjs chrome",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:headed": "playwright test --headed",
+    "build:bundle": "tsc --noEmit && npm run icons:app && vite build && vite build --config vite.content.config.ts",
+    "build:store": "npm run check:placeholders && npm run build:bundle && node scripts/finalize-manifest.mjs store && node scripts/package.mjs store",
+    "build:firefox": "npm run build:bundle && node scripts/finalize-manifest.mjs firefox && node scripts/package.mjs firefox",
+    "configure": "node scripts/configure.mjs",
+    "check:placeholders": "node scripts/check-placeholders.mjs",
+    "licenses": "node scripts/generate-third-party-notices.mjs",
+    "store:assets": "node store/tools/make-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@noble/hashes": "^2.4.0",
+    "hash-wasm": "^4.13.0",
+    "jsqr": "^1.4.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.7.3",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.53.0",
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/chrome": "^0.0.326",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.0",
+    "fflate": "^0.8.3",
+    "jsdom": "^31.0.1",
+    "simple-icons": "^15.0.0",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}
