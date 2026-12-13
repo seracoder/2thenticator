@@ -35,7 +35,7 @@ if (target === 'chrome') {
   manifest.browser_specific_settings = {
     gecko: {
       // CHANGE THIS to an id you own (an email-style string or a GUID) before submitting to AMO.
-      id: '2thenticator@example.invalid',
+      id: '2thenticator@seracoder',
       strict_min_version: '128.0',
       data_collection_permissions: { required: ['none'] },
     },

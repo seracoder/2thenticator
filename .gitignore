@@ -10,3 +10,4 @@ release/
 test/harness/node_modules/
 test/harness/out/
 .cache/
+.idea/
