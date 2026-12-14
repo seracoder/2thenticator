@@ -2,7 +2,7 @@
 //   store/images/store-icon-128x128.png           128x128   (store icon, 96px art + 16px padding)
 //   store/images/promo-small-440x280.png          440x280   (required)
 //   store/images/promo-marquee-1400x560.png       1400x560  (optional)
-//   store/images/screenshot-1…5-1280x800.png      1280x800  (24-bit, no alpha)
+//   store/images/screenshot-1…5-1280x800.png (the store forbids listing other products' names in metadata)      1280x800  (24-bit, no alpha)
 //   store/images/github-social-preview-1280x640.png
 //
 // Run:  npm run build   (project root)   then   cd store/tools && npm install && npm run assets
@@ -33,21 +33,22 @@ const PW = 'Violet-Harbor-Quartz-7391';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- demo accounts (made-up secrets and addresses) ---------------------------------------------
+// [issuer, label, secret, website, group, note]
 const ACCOUNTS = [
-  ['GitHub', 'alex@example.com', 'JBSWY3DPEHPK3PXP', 'github.com'],
-  ['Google', 'alex.rivera@gmail.com', 'GEZDGNBVGY3TQOJQ', 'google.com'],
-  ['Cloudflare', 'alex@example.com', 'MFRGGZDFMZTWQ2LK', ''],
-  ['Discord', 'alex', 'NBSWY3DPEB3W64TM', ''],
-  ['Dropbox', 'alex@example.com', 'ORSXG5DJNZTSA43F', ''],
-  ['Proton', 'alex@proton.me', 'KRSXG5CTMVRXEZLU', ''],
-  ['Slack', 'alex@acme.dev', 'MZXW6YTBOI4TQMJA', ''],
+  ['GitHub', 'alex@example.com', 'JBSWY3DPEHPK3PXP', 'github.com', 'Work', 'Recovery codes are in the safe'],
+  ['Google', 'alex.rivera@gmail.com', 'GEZDGNBVGY3TQOJQ', 'google.com', 'Personal', ''],
+  ['Cloudflare', 'alex@example.com', 'MFRGGZDFMZTWQ2LK', '', 'Work', ''],
+  ['Discord', 'alex', 'NBSWY3DPEB3W64TM', '', 'Personal', ''],
+  ['Dropbox', 'alex@example.com', 'ORSXG5DJNZTSA43F', '', 'Personal', 'Shared family folder'],
+  ['Proton', 'alex@proton.me', 'KRSXG5CTMVRXEZLU', '', 'Personal', ''],
+  ['Slack', 'alex@acme.dev', 'MZXW6YTBOI4TQMJA', '', 'Work', ''],
 ];
 const uri = ([issuer, label, secret]) => `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(label)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}`;
 
 // ---- static server: built extension + templates + cached captures -------------------------------
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const fontCss = readdirSync(join(DIST, 'assets')).filter((f) => f.endsWith('.css')).find((f) => readFileSync(join(DIST, 'assets', f), 'utf8').includes('Inter Variable'));
-if (!fontCss) throw new Error('Could not find the built font CSS in dist/assets - run "npm run build" first.');
+if (!fontCss) throw new Error('Could not find the built font CSS in dist/assets — run "npm run build" first.');
 const serve = async (dir, rel, res, inject = false) => {
   const file = join(dir, normalize(rel).replace(/^(\.\.[/\\])+/, ''));
   try {
@@ -140,6 +141,16 @@ for (const acc of ACCOUNTS) {
   await popup.evaluate((s) => document.execCommand('insertText', false, s), uri(acc));
   await popup.keyboard.press('Enter');
   if (acc[3]) await popup.type('input[placeholder="github.com"]', acc[3]);
+  if (acc[4] || acc[5]) {
+    // The dialog remembers that "Advanced" was opened for the previous account, so only click when it is closed.
+    await popup.evaluate(() => {
+      const btn = [...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.trim() === 'Advanced options');
+      if (btn) btn.click();
+    });
+    await popup.waitForSelector('input[placeholder="Work, Personal, Gaming…"]');
+    if (acc[4]) await popup.type('input[placeholder="Work, Personal, Gaming…"]', acc[4]);
+    if (acc[5]) await popup.type('[role=dialog] textarea', acc[5]);
+  }
   await popup.click('button ::-p-text(Save)');
   await popup.waitForFunction(() => !document.querySelector('[role=dialog]'));
 }
@@ -167,16 +178,16 @@ await shot(popup, 'popup-dark-warn.png');
 console.log('  captured: look-alike warning (dark)');
 
 // ---- manager pages
-const optsLight = await A.open('/options.html#data', WIN_VP, 'light');
-await waitText(optsLight, /Import \/ Export/);
-await sleep(600);
-await shot(optsLight, 'window-data.png');
+const optsLight = await A.open('/options.html#entries', WIN_VP, 'light');
+await waitText(optsLight, /GitHub/);
+await sleep(900);
+await shot(optsLight, 'window-entries.png');
 await optsLight.goto(BASE + '/options.html#security', { waitUntil: 'load' });
 await optsLight.reload({ waitUntil: 'load' });
 await waitText(optsLight, /Argon2id/);
 await sleep(600);
 await shot(optsLight, 'window-security.png');
-console.log('  captured: import/export + security pages (light)');
+console.log('  captured: manager entries + security pages (light)');
 
 // ================================================================ sync (two devices)
 console.log('Sync: enabling on A, restoring on B…');
@@ -234,9 +245,9 @@ async function compose(template, params, w, h, outName, { rgb = true, transparen
 }
 
 await compose('shot-popup.html', { title: 'All your 2FA codes in one encrypted vault', sub: 'Real service icons, live countdowns, and the next code at a glance.', chips: 'Dark & light|Next-code preview|One-click copy', img: 'popup-light.png' }, 1280, 800, 'screenshot-1-codes-1280x800.png');
-await compose('shot-window.html', { title: 'Switch from any authenticator in minutes', sub: 'Import Google Authenticator, Aegis, 2FAS, Proton, andOTP, Bitwarden and Steam - even password-protected exports.', img: 'window-data.png' }, 1280, 800, 'screenshot-2-import-1280x800.png');
-await compose('shot-duo.html', { title: 'Fills the right site - and warns you about fakes', sub: 'Codes for the page you’re on, and a warning before a look-alike domain gets one.', labelA: 'github.com - the real site', labelB: 'github.com.account-verify.example - a fake', imgA: 'popup-dark-site.png', imgB: 'popup-dark-warn.png' }, 1280, 800, 'screenshot-3-autofill-1280x800.png');
-await compose('shot-window.html', { title: 'Optional sync, end-to-end encrypted', sub: 'Uses your browser’s own sync - there is no 2thenticator server and no extra account to create.', img: 'window-sync.png' }, 1280, 800, 'screenshot-4-sync-1280x800.png');
+await compose('shot-window.html', { title: 'Organize with groups, notes and search', sub: 'Keep work and personal accounts apart, note where recovery codes live, and find any account instantly.', img: 'window-entries.png' }, 1280, 800, 'screenshot-2-groups-1280x800.png');
+await compose('shot-duo.html', { title: 'Fills the right site — and warns you about fakes', sub: 'Codes for the page you’re on, and a warning before a look-alike domain gets one.', labelA: 'github.com — the real site', labelB: 'github.com.account-verify.example — a fake', imgA: 'popup-dark-site.png', imgB: 'popup-dark-warn.png' }, 1280, 800, 'screenshot-3-autofill-1280x800.png');
+await compose('shot-window.html', { title: 'Optional sync, end-to-end encrypted', sub: 'Uses your browser’s own sync — there is no 2thenticator server and no extra account to create.', img: 'window-sync.png' }, 1280, 800, 'screenshot-4-sync-1280x800.png');
 await compose('shot-window.html', { title: 'Locked down by default', sub: 'Argon2id + AES-256-GCM, auto-lock, clipboard auto-clear, and fully open source.', img: 'window-security.png' }, 1280, 800, 'screenshot-5-security-1280x800.png');
 await compose('marquee.html', { title: 'Your 2FA codes. Encrypted. Yours.', sub: 'A private, open-source authenticator with an offline vault and optional sync.', imgA: 'popup-light.png', imgB: 'popup-dark-site.png' }, 1400, 560, 'promo-marquee-1400x560.png');
 await compose('tile.html', {}, 440, 280, 'promo-small-440x280.png');
@@ -244,7 +255,7 @@ await compose('marquee.html', { title: 'Your 2FA codes. Encrypted. Yours.', sub:
 await compose('icon.html', {}, 128, 128, 'store-icon-128x128.png', { rgb: false, transparent: true });
 
 // ---- verify exactly what the store checks
-const EXPECT = { 'screenshot-1-codes-1280x800.png': [1280, 800, true], 'screenshot-2-import-1280x800.png': [1280, 800, true], 'screenshot-3-autofill-1280x800.png': [1280, 800, true], 'screenshot-4-sync-1280x800.png': [1280, 800, true], 'screenshot-5-security-1280x800.png': [1280, 800, true], 'promo-small-440x280.png': [440, 280, true], 'promo-marquee-1400x560.png': [1400, 560, true], 'github-social-preview-1280x640.png': [1280, 640, true], 'store-icon-128x128.png': [128, 128, false] };
+const EXPECT = { 'screenshot-1-codes-1280x800.png': [1280, 800, true], 'screenshot-2-groups-1280x800.png': [1280, 800, true], 'screenshot-3-autofill-1280x800.png': [1280, 800, true], 'screenshot-4-sync-1280x800.png': [1280, 800, true], 'screenshot-5-security-1280x800.png': [1280, 800, true], 'promo-small-440x280.png': [440, 280, true], 'promo-marquee-1400x560.png': [1400, 560, true], 'github-social-preview-1280x640.png': [1280, 640, true], 'store-icon-128x128.png': [128, 128, false] };
 let bad = 0;
 for (const [f, [w, h, noAlpha]] of Object.entries(EXPECT)) {
   const png = PNG.sync.read(readFileSync(join(OUT, f)), { skipRescale: true });
