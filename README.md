@@ -1,5 +1,5 @@
-# 2thenticator
-
+# 2thenticator - 2FA Authenticator
+![preview](store/images/github-social-preview-1280x640.png)
 A local-first, encrypted two-factor authenticator for Chrome/Brave/Edge (Manifest V3; experimental
 Firefox build), inspired by Proton Authenticator: next-code preview, automatic service icons, QR screen
 capture, site-aware autofill - and no account, no 2thenticator server. Your secrets stay in your browser,
